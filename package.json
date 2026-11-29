@@ -15,7 +15,6 @@
   "dependencies": {
     "async": "^3.2.5",
     "json-array-sorter": "^0.0.5",
-    "mongo-cache": "github:c3pobot/mongo-cache",
-    "rqlite-cache": "github:c3pobot/rqlite-cache"
+    "mongo-cache": "github:c3pobot/mongo-cache"
   }
 }

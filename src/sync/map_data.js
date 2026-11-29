@@ -1,7 +1,7 @@
 import log from '../logger.js'
 import { eachLimit } from 'async'
 import sorter from 'json-array-sorter'
-import { dataCache, modCache, modSetCache, modTypeCache, playerCache } from '../cache.js'
+import { dataCache, modCache, playerCache } from '../cache.js'
 
 function mapSetIds(set = {}, array = [], totalCount = 0){
   if(set.setCount > set.count) return
@@ -143,12 +143,16 @@ export default async function(playerIds = []){
       }
 
     }
-    await modCache.set(unit.baseId, { sets: modSets, totalCount:  totalCount, stats: modStats, unitStats: statMap, updated: Date.now(), nameKey: unit.nameKey })
+    await modCache.set('modRecommendation', { _id: unit.baseId }, { sets: modSets, totalCount:  totalCount, stats: modStats, unitStats: statMap, updated: Date.now(), nameKey: unit.nameKey })
+    //await modCache.set(unit.baseId, { sets: modSets, totalCount:  totalCount, stats: modStats, unitStats: statMap, updated: Date.now(), nameKey: unit.nameKey })
     for(let i in modSets) getModSet(unit, modSets[i], modSetMap)
   })
 
-  for(let i in modTypeMap) await modTypeCache.set(modTypeMap[i].id, modTypeMap[i])
-  for(let i in modSetMap) await modSetCache.set(modSetMap[i].setId, modSetMap[i])
+  for(let i in modTypeMap) await modCache.set('modTypeRecommendation', { _id: modTypeMap[i].id }, modTypeMap[i])
+  for(let i in modSetMap) await modCache.set('modSetRecommendation', { _id: modSetMap[i].setId }, modSetMap[i])
+
+  //for(let i in modTypeMap) await modTypeCache.set(modTypeMap[i].id, modTypeMap[i])
+  //for(let i in modSetMap) await modSetCache.set(modSetMap[i].setId, modSetMap[i])
   log.info(`finished sync of unit-mods in ${(( Date.now() - timeStart) / 1000)?.toFixed(2)} seconds`)
   return true
 }
